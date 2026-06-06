@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Арай, ренжімеші ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            overflow: hidden;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        /* Падающие сердечки на фоне */
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.4);
+            font-size: 20px;
+            animation: floatBackground 6s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatBackground {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Основная карточка */
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            padding: 35px 25px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid #fff;
+            text-align: center;
+            max-width: 90%;
+            width: 380px;
+            z-index: 10;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.03);
+            line-height: 1.3;
+        }
+
+        .heart-icon {
+            display: inline-block;
+            animation: heartbeat 1.2s infinite;
+            color: #ff4d6d;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.15); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* Контейнер для кнопок */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            height: 80px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            touch-action: none;
+        }
+
+        .btn-yes {
+            background-color: #ff4d6d;
+            color: white;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s;
+            z-index: 11;
+        }
+
+        .btn-yes:hover {
+            background-color: #ff758f;
+        }
+
+        /* Мобильно-оптимизированная кнопка "Нет" */
+        .btn-no {
+            background-color: #fff;
+            color: #6c757d;
+            position: absolute;
+            left: calc(50% + 10px);
+            white-space: nowrap;
+            /* Плавный переход, чтобы кнопка скользила, а не пропадала телепортом */
+            transition: left 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        top 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        transform 0.15s ease;
+            z-index: 12;
+            border: 1px solid #ffe5ec;
+        }
+
+        /* Экран успешного прощения */
+        .success-content {
+            display: none;
+        }
+
+        .success-content h1 {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            margin-bottom: 0;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Анимированные разлетающиеся сердечки */
+        .celebration-heart {
+            position: absolute;
+            font-size: 30px;
+            animation: flyAway 2s ease-out forwards;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes flyAway {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(var(--s)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Контейнер для фоновых сердечек -->
+    <div id="bg-hearts-container"></div>
+
+    <!-- Основное окно -->
+    <div class="card" id="main-card">
+        <!-- Окно вопроса -->
+        <div id="ask-content">
+            <h1>Арай, ренжімеші <span class="heart-icon">❤️</span></h1>
+            <div class="buttons-container" id="btn-container">
+                <button class="btn btn-yes" id="btn-yes" onclick="sayYes()">Ия 💖</button>
+                <button class="btn btn-no" id="btn-no">Нет 🙈</button>
+            </div>
+        </div>
+
+        <!-- Окно согласия -->
+        <div id="success-content" class="success-content">
+            <h1>Рахмет, Арайка <span class="heart-icon">❤️</span></h1>
+        </div>
+    </div>
+
+    <script>
+        // Генерация фонового декора
+        const bgContainer = document.getElementById('bg-hearts-container');
+        const heartSymbols = ['❤️', '💖', '💝', '💕', '🌸'];
+        
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.fontSize = Math.random() * 15 + 12 + 'px';
+            bgContainer.appendChild(heart);
+        }
+
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        let yesScale = 1;
+
+        // Безопасная функция перемещения кнопки (не дает ей выйти за границы)
+        function moveButton(e) {
+            if (e) e.preventDefault(); // Останавливает зум и лишние клики на тач-экранах
+
+            const btnWidth = btnNo.offsetWidth || 85;
+            const btnHeight = btnNo.offsetHeight || 45;
+
+            // Устанавливаем безопасные отступы от границ экрана смартфона
+            const padding = 30; 
+            
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+
+            // Рассчитываем случайные координаты внутри безопасной зоны
+            const randomX = Math.max(padding, Math.floor(Math.random() * (maxX - padding) + padding));
+            const randomY = Math.max(padding, Math.floor(Math.random() * (maxY - padding) + padding));
+
+            // Переводим в фиксированное положение, чтобы свободно летать поверх контента
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+
+            // Увеличиваем кнопку "Ия"
+            yesScale += 0.15;
+            btnYes.style.transform = `scale(${yesScale})`;
+        }
+
+        // События для ПК и мобильных (нажатие, наведение, касание)
+        btnNo.addEventListener('mouseenter', moveButton);
+        btnNo.addEventListener('click', moveButton);
+        btnNo.addEventListener('touchstart', moveButton, { passive: false });
+
+        // Переход в режим прощения
+        function sayYes() {
+            document.getElementById('ask-content').style.display = 'none';
+            document.getElementById('success-content').style.display = 'block';
+            
+            // Легкий приятный эффект увеличения карточки
+            document.getElementById('main-card').style.transform = 'scale(1.05)';
+
+            // Запуск фонтана из сердечек
+            for (let i = 0; i < 40; i++) {
+                createCelebrationHeart();
+            }
+
+            // Дополнительные волны сердечек
+            const interval = setInterval(createCelebrationHeart, 150);
+            setTimeout(() => clearInterval(interval), 4000);
+        }
+
+        // Создание летающих сердечек
+        function createCelebrationHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('celebration-heart');
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            
+            // Центр экрана
+            heart.style.left = '50vw';
+            heart.style.top = '50vh';
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 260 + 120; 
+            const x = Math.cos(angle) * distance + 'px';
+            const y = Math.sin(angle) * distance + 'px';
+            const size = Math.random() * 1.3 + 0.6;
+
+            heart.style.setProperty('--x', x);
+            heart.style.setProperty('--y', y);
+            heart.style.setProperty('--s', size);
+
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
+```eof
+
+Скопируйте этот обновленный код, зайдите в редактирование вашего файла `index.html` на GitHub, вставьте его туда и сохраните изменения. Через 15–30 секунд ваш сайт обновится по старой ссылке! Будет работать идеально как на компьютерах, так и на любых моделях телефонов.
